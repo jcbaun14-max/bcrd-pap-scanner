@@ -12,10 +12,22 @@
 </main><script>
 (() => {
  const params=new URLSearchParams(location.search), nonce=params.get('nonce'), returnOrigin=params.get('returnOrigin');
- const allowedHosts=['script.google.com','script.googleusercontent.com'];
- if(!nonce || !returnOrigin || !allowedHosts.includes(new URL(returnOrigin).hostname) || new URL(returnOrigin).protocol!=='https:'){
-   document.getElementById('status').textContent='Invalid or missing DMS return parameters. Close this tab and open the scanner from your DMS.';
-   ['start','capture','send'].forEach(id=>document.getElementById(id).disabled=true); return;
+ let validReturnOrigin = false;
+ try {
+   const returnUrl = new URL(returnOrigin);
+   const host = returnUrl.hostname;
+   validReturnOrigin =
+     returnUrl.protocol === 'https:' &&
+     (host === 'script.google.com' ||
+      host.endsWith('.script.googleusercontent.com'));
+ } catch (e) {
+   validReturnOrigin = false;
+ }
+ if (!nonce || !returnOrigin || !validReturnOrigin) {
+   document.getElementById('status').textContent =
+     'Invalid or missing DMS return parameters. Close this tab and open the scanner from your DMS.';
+   ['start','capture','send'].forEach(id => document.getElementById(id).disabled = true);
+   return;
  }
  const $=id=>document.getElementById(id), pages=[]; let stream=null;
  function note(t,warning=false){$('status').textContent=t;$('status').className='status'+(warning?' warn':'')}
