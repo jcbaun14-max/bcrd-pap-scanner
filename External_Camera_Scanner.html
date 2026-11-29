@@ -15,10 +15,12 @@
  let validReturnOrigin = false;
  try {
    const returnUrl = new URL(returnOrigin);
-   const host = returnUrl.hostname;
+   const host = returnUrl.hostname.toLowerCase();
+   // Apps Script may use a generated hostname ending in -script.googleusercontent.com.
    validReturnOrigin =
      returnUrl.protocol === 'https:' &&
      (host === 'script.google.com' ||
+      host.endsWith('-script.googleusercontent.com') ||
       host.endsWith('.script.googleusercontent.com'));
  } catch (e) {
    validReturnOrigin = false;
